@@ -352,6 +352,7 @@
     <p class="hint" id="saveHint" style="font-size:12px;color:var(--muted);margin:4px 0 8px">Very long videos: use “Save to Files”, then in the Files app open the video and choose Share → Save Video to put it in Photos.</p>
     <button id="saveRaw" style="display:none">Share raw file</button>
     <button id="discard">Delete recording</button>
+    <button id="resultReport">Copy report (for Oscar)</button>
   </div>
   <div id="bmCard" class="card">
     <p class="ct">Bookmarks</p>
@@ -388,7 +389,7 @@
 <script>
 (() => {
   'use strict';
-  const VERSION = 'v1.0 build 29';
+  const VERSION = 'v1.0 build 30';
   const $ = id => document.getElementById(id);
   const params = new URLSearchParams(location.search);
   const DEBUG = params.has('debug');                // log panel open from the start
@@ -2690,6 +2691,8 @@
     const file = new File([report], `seeing-roundnet-diagnostics-${Date.now()}.txt`, { type: 'text/plain' });
     shareFile(file, URL.createObjectURL(file));
   };
+  // Also on the result panel: the report still holds the whole recording's log after it ended.
+  $('resultReport').onclick = () => $('diagCopy').onclick();
   // Some iPhones send the report file empty: copying it as text always works (paste it in a message or an email).
   $('diagCopy').onclick = async () => {
     try {
