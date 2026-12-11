@@ -388,7 +388,7 @@
 <script>
 (() => {
   'use strict';
-  const VERSION = 'v1.0 build 28';
+  const VERSION = 'v1.0 build 29';
   const $ = id => document.getElementById(id);
   const params = new URLSearchParams(location.search);
   const DEBUG = params.has('debug');                // log panel open from the start
@@ -2433,7 +2433,10 @@
           else { let dt = vp.timestamp - prevRawV; if (!(dt > 0 && dt <= 2)) { dt = 1 / 30; fixes++; } ts = lastV + dt; }
           prevRawV = vp.timestamp; lastV = ts;
           await vs.add(vp.clone({ timestamp: ts }), firstV ? { decoderConfig: vCfg } : undefined);
-          firstV = false; end = Math.max(end, ts + vp.duration);
+          // A broken duration (huge, negative, missing) must not push the next segment hours away.
+          const vd = vp.duration > 0 && vp.duration <= 2 ? vp.duration : 1 / 30;
+          if (vd !== vp.duration) fixes++;
+          firstV = false; end = Math.max(end, ts + vd);
           vp = (await vIt.next()).value;
         } else {
           let ts;
@@ -2441,7 +2444,9 @@
           else { let dt = ap.timestamp - prevRawA; if (!(dt > 0 && dt <= 2)) { dt = ap.duration || 0.021; fixes++; } ts = lastA + dt; }
           prevRawA = ap.timestamp; lastA = ts;
           await as.add(ap.clone({ timestamp: ts }), firstA ? { decoderConfig: aCfg } : undefined);
-          firstA = false; end = Math.max(end, ts + ap.duration);
+          const ad = ap.duration > 0 && ap.duration <= 2 ? ap.duration : 0.021;
+          if (ad !== ap.duration) fixes++;
+          firstA = false; end = Math.max(end, ts + ad);
           ap = (await aIt.next()).value;
         }
       }
